@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:mqttui-test
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+mqtt:
+  brokers:
+    - id: local-dev
+      host: localhost
+      port: 1883
+
+  subscribe:
+    - brokerId: local-dev
+      topic: sensor/temperature
+      store: true
+      fields:
+        temperature: double
+        humidity: double
+        deviceId: string
+
+  publish:
+    - brokerId: local-dev
+      topic: actuator/led
+      qos: 1
+      retain: false
+      payload:
+        led: boolean
+        brightness: int
+      schedule:
+        type: fixed-rate
+        intervalMs: 5000
