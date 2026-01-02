@@ -30,7 +30,7 @@ public class PublishMessage {
   private String brokerHost;
 
   @Column(nullable = false)
-  private String brokerPort;
+  private int brokerPort;
 
   @Column(nullable = false)
   private String topic;
@@ -40,9 +40,23 @@ public class PublishMessage {
   private LocalDateTime timestamp;
 
   @Column(nullable = false, updatable = false)
-  private Boolean status;
+  private boolean status;
 
   @Lob
   @Column(nullable = false)
   private String message;
+
+  public static PublishMessage of(String brokerId, String brokerHost, int brokerPort, String topic,
+      boolean status, String message) {
+    PublishMessage m = new PublishMessage();
+
+    m.brokerId = brokerId;
+    m.brokerHost = brokerHost;
+    m.brokerPort = brokerPort;
+    m.topic = topic;
+    m.status = status;
+    m.message = message;
+
+    return m;
+  }
 }

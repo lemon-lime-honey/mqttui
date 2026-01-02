@@ -30,7 +30,7 @@ public class SubscribeMessage {
   private String brokerHost;
 
   @Column(nullable = false)
-  private String brokerPort;
+  private int brokerPort;
 
   @Column(nullable = false)
   private String topic;
@@ -42,4 +42,17 @@ public class SubscribeMessage {
   @Lob
   @Column(nullable = false)
   private String message;
+
+  public static SubscribeMessage of(String brokerId, String brokerHost, int brokerPort,
+      String topic, String message) {
+    SubscribeMessage m = new SubscribeMessage();
+
+    m.brokerId = brokerId;
+    m.brokerHost = brokerHost;
+    m.brokerPort = brokerPort;
+    m.topic = topic;
+    m.message = message;
+
+    return m;
+  }
 }
