@@ -1,4 +1,4 @@
-package com.llh.mqttui.domain.config;
+package com.llh.mqttui.config;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

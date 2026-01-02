@@ -1,4 +1,4 @@
-package com.llh.mqttui.domain.config;
+package com.llh.mqttui.config;
 
 public enum ScheduleType {
   ONCE, FIXED_RATE, CRON

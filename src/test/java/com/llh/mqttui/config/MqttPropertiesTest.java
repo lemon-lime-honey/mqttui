@@ -1,11 +1,12 @@
-package com.llh.mqttui.domain.config;
+package com.llh.mqttui.config;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
-
+import com.llh.mqttui.config.BrokerConfig;
+import com.llh.mqttui.config.MqttProperties;
 import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
