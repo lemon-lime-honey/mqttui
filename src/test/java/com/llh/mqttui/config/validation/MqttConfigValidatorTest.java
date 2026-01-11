@@ -1,11 +1,13 @@
 package com.llh.mqttui.config.validation;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import com.llh.mqttui.config.BrokerConfig;
+import com.llh.mqttui.config.CustomTypeConfig;
 import com.llh.mqttui.config.MqttProperties;
 import com.llh.mqttui.config.SubscribeConfig;
 import com.llh.mqttui.config.exception.InvalidMqttConfigException;
@@ -46,6 +48,40 @@ public class MqttConfigValidatorTest {
 
     TopicConfigValidator validator = new TopicConfigValidator();
 
+    assertThrows(InvalidMqttConfigException.class, () -> validator.validate(properties));
+  }
+
+  @Test
+  void customTypeOrderSuccessTest() {
+    CustomTypeConfig coordinates = new CustomTypeConfig();
+    coordinates.setName("coordinates");
+    coordinates.getFields().put("latitude", "double");
+    coordinates.getFields().put("longitude", "double");
+
+    CustomTypeConfig sensorData = new CustomTypeConfig();
+    sensorData.setName("sensorData");
+    sensorData.getFields().put("coord", "coordinates");
+    sensorData.getFields().put("val", "int");
+
+    properties.getTypes().addAll(List.of(coordinates, sensorData));
+
+    CustomTypeValidator validator = new CustomTypeValidator();
+    assertDoesNotThrow(() -> validator.validate(properties));
+  }
+
+  @Test
+  void customTypeOrderFailTest() {
+    CustomTypeConfig sensorData = new CustomTypeConfig();
+    sensorData.setName("sensorData");
+    sensorData.getFields().put("coord", "coordinates");
+
+    CustomTypeConfig coordinates = new CustomTypeConfig();
+    coordinates.setName("coordinates");
+    coordinates.getFields().put("x", "double");
+
+    properties.getTypes().addAll(List.of(sensorData, coordinates));
+
+    CustomTypeValidator validator = new CustomTypeValidator();
     assertThrows(InvalidMqttConfigException.class, () -> validator.validate(properties));
   }
 }
