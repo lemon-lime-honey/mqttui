@@ -1,15 +1,25 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:mqttui-test
+    url: jdbc:h2:mem:mqttui
     driver-class-name: org.h2.Driver
     username: sa
     password:
   jpa:
     hibernate:
-      ddl-auto: create-drop
-    show-sql: true
+      ddl-auto: update
+    show-sql: false
 
 mqtt:
+  types:
+    - name: coordinates
+      fields:
+        latitude: double
+        longitude: double
+    - name: sensorData
+      fields:
+        coord: coordinates
+        temp: double
+        active: boolean
   brokers:
     - id: local-dev
       host: localhost
@@ -17,12 +27,10 @@ mqtt:
 
   subscribe:
     - brokerId: local-dev
-      topic: sensor/temperature
+      topic: room/sensors
       store: true
       fields:
-        temperature: double
-        humidity: double
-        deviceId: string
+        info: sensorData
 
   publish:
     - brokerId: local-dev

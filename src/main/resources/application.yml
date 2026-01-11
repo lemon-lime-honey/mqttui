@@ -10,6 +10,16 @@ spring:
     show-sql: false
 
 mqtt:
+  types:
+    - name: coordinates
+      fields:
+        latitude: double
+        longitude: double
+    - name: sensorData
+      fields:
+        coord: coordinates
+        temp: double
+        active: boolean
   brokers:
     - id: local-dev
       host: localhost
@@ -17,12 +27,10 @@ mqtt:
 
   subscribe:
     - brokerId: local-dev
-      topic: sensor/temperature
+      topic: room/sensors
       store: true
       fields:
-        temperature: double
-        humidity: double
-        deviceId: string
+        info: sensorData
 
   publish:
     - brokerId: local-dev
