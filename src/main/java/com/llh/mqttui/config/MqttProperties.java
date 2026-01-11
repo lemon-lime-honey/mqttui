@@ -11,6 +11,7 @@ import lombok.Setter;
 @Setter
 public class MqttProperties {
   private List<BrokerConfig> brokers = new ArrayList<>();
+  private List<CustomTypeConfig> types = new ArrayList<>();
   private List<SubscribeConfig> subscribe = new ArrayList<>();
   private List<PublishConfig> publish = new ArrayList<>();
 }
