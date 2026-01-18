@@ -24,10 +24,11 @@ public class CustomTypeValidator implements MqttConfigValidator {
         throw new InvalidMqttConfigException("Duplicate type definition: " + name);
       }
 
-      typeConfig.getFields().forEach((fieldName, fieldType) -> {
-        if (!validTypes.contains(fieldType.toLowerCase())) {
+      typeConfig.getFields().forEach((fieldName, fieldConfig) -> {
+        String type = fieldConfig.getType().toLowerCase(); // 객체에서 type 꺼내기
+        if (!validTypes.contains(type)) {
           throw new InvalidMqttConfigException(
-              String.format("Invalid type '%s' in '%s.%s'. Not defined or wrong order.", fieldType,
+              String.format("Invalid type '%s' in '%s.%s'. Not defined yet (check order).", type,
                   name, fieldName));
         }
       });
