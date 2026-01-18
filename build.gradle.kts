@@ -31,17 +31,13 @@ javafx {
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 
-// application {
-//     mainClass.set("com.llh.YourJavaFxApplication")
-// }
-
 dependencies {
     implementation("org.springframework.boot:spring-boot-h2console")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
-    implementation("tools.jackson.core:jackson-databind")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.20.1")
 
     implementation("net.rgielen:javafx-weaver-spring-boot-starter:2.0.1")
 
