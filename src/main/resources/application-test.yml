@@ -13,13 +13,13 @@ mqtt:
   types:
     - name: coordinates
       fields:
-        latitude: double
-        longitude: double
+        latitude: { type: 'double' }
+        longitude: { type: 'double' }
     - name: sensorData
       fields:
-        coord: coordinates
-        temp: double
-        active: boolean
+        coord: { type: 'coordinates' }
+        temp: { type: 'double' }
+        active: { type: 'boolean' }
   brokers:
     - id: local-dev
       host: localhost
@@ -30,16 +30,16 @@ mqtt:
       topic: room/sensors
       store: true
       fields:
-        info: sensorData
+        info: { type: 'sensorData' }
 
   publish:
     - brokerId: local-dev
       topic: actuator/led
       qos: 1
       retain: false
-      payload:
-        led: boolean
-        brightness: int
+      fields:
+        led: { type: 'boolean' }
+        brightness: { type: 'int' }
       schedule:
         type: fixed-rate
         intervalMs: 5000
