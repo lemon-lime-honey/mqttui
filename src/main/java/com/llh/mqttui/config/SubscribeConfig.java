@@ -11,5 +11,5 @@ public class SubscribeConfig {
   private String brokerId;
   private String topic;
   private boolean store = true;
-  private Map<String, String> fields = new LinkedHashMap<>();
+  private Map<String, FieldConfig> fields = new LinkedHashMap<>();
 }

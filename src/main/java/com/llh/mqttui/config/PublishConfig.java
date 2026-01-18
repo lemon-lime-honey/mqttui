@@ -12,6 +12,6 @@ public class PublishConfig {
   private String topic;
   private int qos = 0;
   private boolean retain = false;
-  private Map<String, String> payload = new LinkedHashMap<>();
+  private Map<String, FieldConfig> fields = new LinkedHashMap<>();
   private ScheduleConfig schedule;
 }

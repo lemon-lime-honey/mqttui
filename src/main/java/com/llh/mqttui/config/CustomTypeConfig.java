@@ -9,5 +9,5 @@ import lombok.Setter;
 @Setter
 public class CustomTypeConfig {
   private String name;
-  private Map<String, String> fields = new LinkedHashMap<>();
+  private Map<String, FieldConfig> fields = new LinkedHashMap<>();
 }
