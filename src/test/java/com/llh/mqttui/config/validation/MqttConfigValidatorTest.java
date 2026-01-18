@@ -4,12 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import com.llh.mqttui.config.BrokerConfig;
-import com.llh.mqttui.config.CustomTypeConfig;
-import com.llh.mqttui.config.MqttProperties;
-import com.llh.mqttui.config.SubscribeConfig;
+import com.llh.mqttui.config.*;
 import com.llh.mqttui.config.exception.InvalidMqttConfigException;
 
 public class MqttConfigValidatorTest {
@@ -55,13 +51,14 @@ public class MqttConfigValidatorTest {
   void customTypeOrderSuccessTest() {
     CustomTypeConfig coordinates = new CustomTypeConfig();
     coordinates.setName("coordinates");
-    coordinates.getFields().put("latitude", "double");
-    coordinates.getFields().put("longitude", "double");
+
+    coordinates.getFields().put("latitude", createField("double"));
+    coordinates.getFields().put("longitude", createField("double"));
 
     CustomTypeConfig sensorData = new CustomTypeConfig();
     sensorData.setName("sensorData");
-    sensorData.getFields().put("coord", "coordinates");
-    sensorData.getFields().put("val", "int");
+    sensorData.getFields().put("coord", createField("coordinates"));
+    sensorData.getFields().put("val", createField("int"));
 
     properties.getTypes().addAll(List.of(coordinates, sensorData));
 
@@ -73,15 +70,21 @@ public class MqttConfigValidatorTest {
   void customTypeOrderFailTest() {
     CustomTypeConfig sensorData = new CustomTypeConfig();
     sensorData.setName("sensorData");
-    sensorData.getFields().put("coord", "coordinates");
+    sensorData.getFields().put("coord", createField("coordinates"));
 
     CustomTypeConfig coordinates = new CustomTypeConfig();
     coordinates.setName("coordinates");
-    coordinates.getFields().put("x", "double");
+    coordinates.getFields().put("x", createField("double"));
 
     properties.getTypes().addAll(List.of(sensorData, coordinates));
 
     CustomTypeValidator validator = new CustomTypeValidator();
     assertThrows(InvalidMqttConfigException.class, () -> validator.validate(properties));
+  }
+
+  private FieldConfig createField(String type) {
+    FieldConfig field = new FieldConfig();
+    field.setType(type);
+    return field;
   }
 }
