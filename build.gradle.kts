@@ -1,9 +1,11 @@
 plugins {
     java
-    id("application")
     id("org.springframework.boot") version "4.0.1"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.openjfx.javafxplugin") version "0.1.0"
+    kotlin("jvm") version "2.2.0"
+    kotlin("plugin.spring") version "2.2.0"
+    kotlin("plugin.compose") version "2.2.0"
+    id("org.jetbrains.compose") version "1.6.11"
 }
 
 group = "com.llh"
@@ -23,12 +25,16 @@ configurations {
 }
 
 repositories {
+    google()
     mavenCentral()
+    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
 }
 
-javafx {
-    version = "17"
-    modules = listOf("javafx.controls", "javafx.fxml")
+
+compose.desktop {
+    application {
+        mainClass = "com.llh.mqttui.MainKt"
+    }
 }
 
 dependencies {
@@ -39,7 +45,9 @@ dependencies {
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.20.1")
 
-    implementation("net.rgielen:javafx-weaver-spring-boot-starter:2.0.1")
+    implementation(compose.desktop.currentOs)
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
 
     compileOnly("org.projectlombok:lombok")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
@@ -47,7 +55,6 @@ dependencies {
 
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
     annotationProcessor("org.projectlombok:lombok")
-    annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-data-jpa-test")
@@ -57,3 +64,4 @@ dependencies {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
