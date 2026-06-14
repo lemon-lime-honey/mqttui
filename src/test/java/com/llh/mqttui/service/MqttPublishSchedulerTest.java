@@ -27,7 +27,7 @@ public class MqttPublishSchedulerTest {
   private MqttProperties properties;
 
   @Mock
-  private MqttEngineService engineService;
+  private MqttPublisher publisher;
 
   @InjectMocks
   private MqttPublishScheduler publishScheduler;
@@ -61,7 +61,7 @@ public class MqttPublishSchedulerTest {
 
     TimeUnit.MILLISECONDS.sleep(300);
 
-    verify(engineService, timeout(500).atLeastOnce()).publish(anyString(), anyString(), anyString(),
+    verify(publisher, timeout(500).atLeastOnce()).publish(anyString(), anyString(), anyString(),
         anyInt(), anyBoolean());
   }
 
@@ -79,7 +79,7 @@ public class MqttPublishSchedulerTest {
 
     TimeUnit.MILLISECONDS.sleep(150);
 
-    verify(engineService, never()).publish(anyString(), anyString(), anyString(), anyInt(),
+    verify(publisher, never()).publish(anyString(), anyString(), anyString(), anyInt(),
         anyBoolean());
   }
 

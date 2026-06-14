@@ -13,12 +13,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.llh.mqttui.config.BrokerConfig;
 import com.llh.mqttui.config.SubscribeConfig;
 import com.llh.mqttui.config.MqttProperties;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 public class MqttEngineServiceTest {
 
   @Mock
   private MqttProperties properties;
+
+  @Mock
+  private ApplicationEventPublisher eventPublisher;
 
   @InjectMocks
   private MqttEngineService mqttEngineService;
