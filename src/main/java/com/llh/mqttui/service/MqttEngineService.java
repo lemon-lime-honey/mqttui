@@ -2,10 +2,10 @@ package com.llh.mqttui.service;
 
 import com.llh.mqttui.config.MqttProperties;
 import com.llh.mqttui.config.BrokerConfig;
-import com.llh.mqttui.domain.message.SubscribeMessage;
-import com.llh.mqttui.domain.message.PublishMessage;
-import com.llh.mqttui.repository.SubscribeMessageRepository;
-import com.llh.mqttui.repository.PublishMessageRepository;
+import com.llh.mqttui.domain.event.MessageReceivedEvent;
+import com.llh.mqttui.domain.event.MessagePublishedEvent;
+import com.llh.mqttui.domain.event.BrokerConnectionEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
@@ -24,15 +24,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MqttEngineService {
+public class MqttEngineService implements MqttPublisher, MqttConnectionManager {
 
   private final MqttProperties properties;
-  private final SubscribeMessageRepository subscribeMessageRepository;
-  private final PublishMessageRepository publishMessageRepository;
+  private final ApplicationEventPublisher eventPublisher;
   private final Map<String, IMqttClient> clients = new ConcurrentHashMap<>();
   private final Map<String, Boolean> connectionStatus = new ConcurrentHashMap<>();
-  private final List<String> receivedMessages = new ArrayList<>();
-  private final List<String> sentMessages = new ArrayList<>();
 
   @PostConstruct
   public void init() {
@@ -53,12 +50,13 @@ public class MqttEngineService {
          client.connect(options);
         clients.put(brokerConfig.getId(), client);
         connectionStatus.put(brokerConfig.getId(), true);
-        log.info("Connected to broker: {}", brokerConfig.getId());
+        eventPublisher.publishEvent(new BrokerConnectionEvent(brokerConfig.getId(), true));
 
         subscribeToTopics(brokerConfig.getId(), client);
 
        } catch (Exception e) {
         connectionStatus.put(brokerConfig.getId(), false);
+        eventPublisher.publishEvent(new BrokerConnectionEvent(brokerConfig.getId(), false));
         log.error("Broker connection error [{}]: {}", brokerConfig.getId(), e.getMessage());
       }
     });
@@ -71,24 +69,7 @@ public class MqttEngineService {
             client.subscribe(subConfig.getTopic(), (topic, message) -> {
               String payload = new String(message.getPayload());
               log.info("Message received from [{}]: {}", topic, payload);
-              
-              BrokerConfig brokerConfig = properties.getBrokers().stream()
-                  .filter(b -> b.getId().equals(brokerId))
-                  .findFirst()
-                  .orElse(null);
-              
-              if (brokerConfig != null) {
-                SubscribeMessage subscribeMessage = SubscribeMessage.of(
-                    brokerId,
-                    brokerConfig.getHost(),
-                    brokerConfig.getPort(),
-                    topic,
-                    payload
-                );
-                subscribeMessageRepository.save(subscribeMessage);
-              }
-              
-              receivedMessages.add(payload);
+              eventPublisher.publishEvent(new MessageReceivedEvent(brokerId, topic, payload));
             });
             log.info("Subscribed to topic: {} on broker: {}", subConfig.getTopic(), brokerId);
           } catch (Exception e) {
@@ -98,30 +79,13 @@ public class MqttEngineService {
         });
   }
 
+  @Override
   public void publish(String brokerId, String topic, String payload, int qos, boolean retain) {
     IMqttClient client = clients.get(brokerId);
     if (client != null && client.isConnected()) {
       try {
         client.publish(topic, payload.getBytes(), qos, retain);
-        String messageLog = String.format("[%s] %s -> %s", brokerId, topic, payload);
-        sentMessages.add(messageLog);
-        
-        BrokerConfig brokerConfig = properties.getBrokers().stream()
-            .filter(b -> b.getId().equals(brokerId))
-            .findFirst()
-            .orElse(null);
-        
-        if (brokerConfig != null) {
-          PublishMessage publishMessage = PublishMessage.of(
-              brokerId,
-              brokerConfig.getHost(),
-              brokerConfig.getPort(),
-              topic,
-              true,
-              payload
-          );
-          publishMessageRepository.save(publishMessage);
-        }
+        eventPublisher.publishEvent(new MessagePublishedEvent(brokerId, topic, payload));
         
         log.debug("Message published to {}: {}", topic, payload);
       } catch (Exception e) {
@@ -132,25 +96,12 @@ public class MqttEngineService {
     }
   }
 
+  @Override
   public Map<String, Boolean> getConnectionStatus() {
     return connectionStatus;
   }
 
-  public List<String> getReceivedMessages() {
-    return new ArrayList<>(receivedMessages);
-  }
 
-  public void clearReceivedMessages() {
-    receivedMessages.clear();
-  }
-
-  public List<String> getSentMessages() {
-    return new ArrayList<>(sentMessages);
-  }
-
-  public void clearSentMessages() {
-    sentMessages.clear();
-  }
 
   @PreDestroy
   public void stop() {

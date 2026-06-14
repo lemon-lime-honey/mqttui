@@ -16,7 +16,7 @@ import java.time.Duration;
 public class MqttPublishScheduler {
 
   private final MqttProperties properties;
-  private final MqttEngineService engineService;
+  private final MqttPublisher publisher;
   private final ThreadPoolTaskScheduler taskScheduler = new ThreadPoolTaskScheduler();
 
   @PostConstruct
@@ -35,7 +35,7 @@ public class MqttPublishScheduler {
 
       taskScheduler.scheduleAtFixedRate(() -> {
         try {
-          engineService.publish(pubConfig.getBrokerId(), pubConfig.getTopic(),
+          publisher.publish(pubConfig.getBrokerId(), pubConfig.getTopic(),
               "", pubConfig.getQos(), pubConfig.isRetain());
           log.info("Scheduled publish to topic: {} (interval: {}ms)", pubConfig.getTopic(),
               intervalMs);
