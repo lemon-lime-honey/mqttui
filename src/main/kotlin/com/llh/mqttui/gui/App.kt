@@ -7,32 +7,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.springframework.context.ApplicationContext
-import com.llh.mqttui.service.MqttEngineService
+import com.llh.mqttui.service.MqttStateCacheHandler
 import com.llh.mqttui.service.PublishGuiService
 import com.llh.mqttui.config.MqttProperties
 
 @Composable
 fun App(context: ApplicationContext) {
-    val mqttEngineService = context.getBean(MqttEngineService::class.java)
+    val mqttStateCacheHandler = context.getBean(MqttStateCacheHandler::class.java)
     val mqttProperties = context.getBean(MqttProperties::class.java)
     val publishGuiService = context.getBean(PublishGuiService::class.java)
 
     var currentTab by remember { mutableStateOf(0) }
     val tabs = listOf("Dashboard", "Publish", "Subscribe", "Connections")
 
-    // State updated from Spring services
-    var connectionStatuses by remember { mutableStateOf(mapOf<String, Boolean>()) }
-    var receivedMessages by remember { mutableStateOf(listOf<String>()) }
-    var sentMessages by remember { mutableStateOf(listOf<String>()) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            connectionStatuses = mqttEngineService.connectionStatus.toMap()
-            receivedMessages = mqttEngineService.receivedMessages.toList()
-            sentMessages = mqttEngineService.sentMessages.toList()
-            delay(1000)
-        }
-    }
+    // State updated from StateFlow
+    val connectionStatuses by mqttStateCacheHandler.connectionStatuses.collectAsState()
+    val receivedMessages by mqttStateCacheHandler.receivedMessages.collectAsState()
+    val sentMessages by mqttStateCacheHandler.sentMessages.collectAsState()
 
     MaterialTheme {
         Scaffold(
