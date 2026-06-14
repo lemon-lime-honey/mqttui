@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class PublishGuiService(
-    private val mqttEngineService: MqttEngineService,
+    private val mqttPublisher: MqttPublisher,
     private val properties: MqttProperties
 ) {
     val availableTopics: List<String> = properties.publish.map { it.topic }
@@ -21,7 +21,7 @@ class PublishGuiService(
                 ?: throw IllegalArgumentException("Topic not found in configuration")
 
             val payload = buildPayload(config, fieldValues)
-            mqttEngineService.publish(
+            mqttPublisher.publish(
                 config.brokerId,
                 topic,
                 payload,
@@ -34,16 +34,18 @@ class PublishGuiService(
         }
     }
 
+    private val converters: Map<String, (String) -> Any> = mapOf(
+        "boolean" to { it.toBoolean() },
+        "int" to { it.toIntOrNull() ?: 0 },
+        "double" to { it.toDoubleOrNull() ?: 0.0 }
+    )
+
     private fun buildPayload(config: PublishConfig, fieldValues: Map<String, String>): String {
         val payloadMap = mutableMapOf<String, Any>()
         for ((fieldName, fieldConfig) in config.fields) {
             val fieldValue = fieldValues[fieldName] ?: ""
-            when (fieldConfig.type) {
-                "boolean" -> payloadMap[fieldName] = fieldValue.toBoolean()
-                "int" -> payloadMap[fieldName] = fieldValue.toIntOrNull() ?: 0
-                "double" -> payloadMap[fieldName] = fieldValue.toDoubleOrNull() ?: 0.0
-                else -> payloadMap[fieldName] = fieldValue
-            }
+            val converter = converters[fieldConfig.type] ?: { v: String -> v }
+            payloadMap[fieldName] = converter(fieldValue)
         }
         return payloadMap.toString()
     }
